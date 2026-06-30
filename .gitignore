@@ -1,0 +1,22 @@
+# Node
+node_modules/
+.next/
+out/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Env
+.env
+.env*.local
+
+# Saved trip data
+backend/data/*.json
+
+# OS / editor
+.DS_Store
+.vercel
+*.log
