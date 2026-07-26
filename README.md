@@ -8,13 +8,13 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Claude](https://img.shields.io/badge/Claude-claude--sonnet--4--6-D97757)](https://www.anthropic.com/)
+[![Gemini](https://img.shields.io/badge/Gemini-gemini--2.0--flash-4285F4?logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v3-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-EA580C)](#license)
 
 </div>
 
----
+
 
 ## Overview
 
@@ -26,14 +26,14 @@ estimates, an interactive map, and a shareable PDF.
 The generation runs as a transparent, **streamed** pipeline you can watch build
 live in the browser:
 
-> **1 · Extract** → Claude turns your raw request into structured preferences
+> **1 · Extract** → Gemini turns your raw request into structured preferences
 > **2 · Search** → three parallel Tavily web searches (hotels · restaurants · activities)
-> **3 · Assemble** → Claude builds the full itinerary from the real places found
+> **3 · Assemble** → Gemini builds the full itinerary from the real places found
 
 If any external service is unavailable, the backend falls back gracefully so the
 app keeps working.
 
----
+
 
 ## Features
 
@@ -50,7 +50,7 @@ app keeps working.
 - 🆓 **Freemium gating** — 3 trips/month and 5-day trips on Free, unlimited on Pro
 - 🎯 **Production SEO** — metadata, Open Graph + Twitter cards, sitemap, robots, manifest, favicons, JSON-LD
 
----
+
 
 ## Tech stack
 
@@ -62,11 +62,11 @@ app keeps working.
 | **Maps** | Google Maps Embed API + Google Places Autocomplete |
 | **PDF** | jsPDF (client-side) |
 | **Backend** | Python · FastAPI · SSE (`sse-starlette`) |
-| **AI** | LangChain + Claude `claude-sonnet-4-6` (`with_structured_output`) |
+| **AI** | LangChain + Google Gemini `gemini-2.0-flash` (`with_structured_output`) — free tier |
 | **Search** | Tavily (3 parallel async searches) |
 | **Deploy** | Vercel (frontend) · Railway (backend) |
 
----
+
 
 ## Project structure
 
@@ -97,7 +97,7 @@ itineraryai/
     └── scripts/                # favicon + brand-image generators
 ```
 
----
+
 
 ## Quick start
 
@@ -136,7 +136,7 @@ node scripts/generate-brand-images.mjs
 > external call is guarded — so you can run it before filling in keys and add them
 > incrementally.
 
----
+
 
 ## Environment variables
 
@@ -144,7 +144,7 @@ node scripts/generate-brand-images.mjs
 
 | Variable | Description |
 |---|---|
-| `ANTHROPIC_API_KEY` | Claude API key (AI generation) |
+| `GOOGLE_API_KEY` | Gemini API key (AI generation) — free via [Google AI Studio](https://aistudio.google.com/apikey) |
 | `TAVILY_API_KEY` | Tavily key (real-time place search) |
 | `FRONTEND_URL` | Allowed CORS origin (e.g. `http://localhost:3000`) |
 
@@ -162,7 +162,7 @@ node scripts/generate-brand-images.mjs
 
 Full instructions for obtaining each value are in **[GUIDE.md](GUIDE.md)**.
 
----
+
 
 ## Freemium plans
 
@@ -179,7 +179,7 @@ The active plan lives in Clerk `publicMetadata.plan` and is read everywhere via 
 `usePlan()` hook. Razorpay payments activate Pro through signature-verified routes,
 with a webhook handling renewals and cancellations.
 
----
+
 
 ## Deploy
 
@@ -189,8 +189,8 @@ with a webhook handling renewals and cancellations.
 Step-by-step deployment, cross-updating the two services, and switching Razorpay to
 live mode are all covered in **[GUIDE.md](GUIDE.md)**.
 
----
+
 
 ## License
 
-MIT. Built with [Claude AI](https://www.anthropic.com/).
+MIT. Built with [Google Gemini](https://ai.google.dev/).

@@ -119,7 +119,7 @@ export default function PricingPage() {
 
       <footer className="border-t border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl px-5 py-8 text-center text-sm text-stone-500">
-          © 2025 ItineraryAI. All rights reserved. · Powered by Claude AI
+          © {new Date().getFullYear()} ItineraryAI. All rights reserved. · Powered by Gemini AI
         </div>
       </footer>
     </div>

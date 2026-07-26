@@ -2,12 +2,12 @@
 ItineraryAI — FastAPI backend.
 
 Generates real, day-by-day travel itineraries:
-  1. Extract  — parse the raw request into a structured preferences object (Claude).
+  1. Extract  — parse the raw request into a structured preferences object (Gemini).
   2. Search   — 3 parallel Tavily web searches for hotels / restaurants / activities.
-  3. Assemble — Claude builds the final itinerary using the real places found.
+  3. Assemble — Gemini builds the final itinerary using the real places found.
 
 Every external call is wrapped in try/except so the app boots and responds even
-when ANTHROPIC_API_KEY / TAVILY_API_KEY are empty placeholders. In that case a
+when GOOGLE_API_KEY / TAVILY_API_KEY are empty placeholders. In that case a
 deterministic fallback itinerary is returned instead of crashing.
 """
 
@@ -27,11 +27,11 @@ from sse_starlette.sse import EventSourceResponse
 
 load_dotenv()
 
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "").strip()
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000").strip()
 
-MODEL = "claude-sonnet-4-6"
+MODEL = "gemini-2.0-flash"
 DATA_DIR = Path(__file__).parent / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -124,21 +124,21 @@ class SaveRequest(BaseModel):
 # Helpers — LLM + search (all defensive)
 # --------------------------------------------------------------------------- #
 def get_llm():
-    """Return a configured ChatAnthropic instance, or None if unavailable."""
-    if not ANTHROPIC_API_KEY:
+    """Return a configured ChatGoogleGenerativeAI instance, or None if unavailable."""
+    if not GOOGLE_API_KEY:
         return None
     try:
-        from langchain_anthropic import ChatAnthropic
+        from langchain_google_genai import ChatGoogleGenerativeAI
 
-        return ChatAnthropic(
+        return ChatGoogleGenerativeAI(
             model=MODEL,
-            anthropic_api_key=ANTHROPIC_API_KEY,
+            google_api_key=GOOGLE_API_KEY,
             temperature=0.4,
             max_tokens=4096,
             timeout=120,
         )
     except Exception as exc:  # noqa: BLE001
-        print(f"[get_llm] failed to init Claude: {exc}")
+        print(f"[get_llm] failed to init Gemini: {exc}")
         return None
 
 

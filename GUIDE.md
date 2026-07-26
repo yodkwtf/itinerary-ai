@@ -11,15 +11,13 @@ Claude Code already wrote 100% of the code. Your job is only to:
 are in the exact order you should do them.
 
 > 💡 **Tip:** open a scratch notes file and paste each key into it as you collect
-> it. You'll copy them all into the `.env` files together in Phase 2.
-
----
+> it. You'll copy them all into the `.env` files together in Phase 2
 
 ## Table of contents
 
 - [Prerequisites](#prerequisites)
 - [Phase 1 — Get your accounts + keys](#phase-1--get-your-accounts--keys)
-  - [Step 1 — Anthropic (AI)](#step-1--anthropic-api-key)
+  - [Step 1 — Google Gemini (AI)](#step-1--google-gemini-api-key)
   - [Step 2 — Tavily (web search)](#step-2--tavily-api-key)
   - [Step 3 — Clerk (auth)](#step-3--clerk-authentication)
   - [Step 4 — Google Cloud (maps + autocomplete)](#step-4--google-cloud-maps--autocomplete)
@@ -39,11 +37,11 @@ are in the exact order you should do them.
 
 Install these on your computer first:
 
-| Tool | Check it's installed | Get it |
-|---|---|---|
-| **Node.js 18+** | `node --version` | https://nodejs.org |
-| **Python 3.11+** (3.10 works) | `python --version` | https://python.org |
-| **Git** | `git --version` | https://git-scm.com |
+| Tool                          | Check it's installed | Get it              |
+| ----------------------------- | -------------------- | ------------------- |
+| **Node.js 18+**               | `node --version`     | https://nodejs.org  |
+| **Python 3.11+** (3.10 works) | `python --version`   | https://python.org  |
+| **Git**                       | `git --version`      | https://git-scm.com |
 
 > On Windows, `openssl` (used once in Step 5) ships with Git Bash. If `openssl`
 > isn't found in PowerShell, open **Git Bash** and run it there.
@@ -57,19 +55,19 @@ empty placeholders. You're just collecting values now.
 
 ---
 
-### Step 1 — Anthropic API key
+### Step 1 — Google Gemini API key
 
 This powers the AI itinerary generation.
 
-1. Open **https://platform.anthropic.com**
-2. Sign in or create an account.
-3. Left sidebar → **API Keys**.
-4. Click **Create Key**, name it `itineraryai`.
-5. **Copy the key immediately** — it starts with `sk-ant-` and is shown **only once**.
-6. Save it as: `ANTHROPIC_API_KEY=sk-ant-...`
+1. Open **https://aistudio.google.com/apikey**
+2. Sign in with your Google account.
+3. Click **Create API key** → choose or create a Google Cloud project.
+4. **Copy the key** — it starts with `AIza`.
+5. Save it as: `GOOGLE_API_KEY=AIza...`
 
-💰 *Cost:* pay-per-token. A handful of test generations costs cents; the free
-starter credit is plenty for development.
+🆓 _Free tier:_ no card required. `gemini-2.0-flash` has a generous free daily
+request quota — plenty for development and light production use. If you ever
+outgrow it, Gemini also has paid tiers with higher limits.
 
 ---
 
@@ -83,7 +81,7 @@ restaurants.
 3. Your API key is shown on the dashboard home screen. It starts with `tvly-`.
 4. Save it as: `TAVILY_API_KEY=tvly-...`
 
-🆓 *Free tier:* 1,000 searches/month — more than enough for development.
+🆓 _Free tier:_ 1,000 searches/month — more than enough for development.
 
 ---
 
@@ -100,7 +98,7 @@ Clerk handles sign-up, sign-in, Google OAuth, and stores the user's plan
 6. Ignore the quickstart screen → click **API Keys** in the left sidebar.
 7. Copy both keys:
    - **Publishable key** — starts with `pk_test_`
-   - **Secret key** — click *Show*, then copy — starts with `sk_test_`
+   - **Secret key** — click _Show_, then copy — starts with `sk_test_`
 8. Save them:
    ```
    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
@@ -109,10 +107,10 @@ Clerk handles sign-up, sign-in, Google OAuth, and stores the user's plan
 
 **Enable Google sign-in properly:** left sidebar → **User & Authentication →
 Social connections → Google → toggle on**. In development Clerk configures Google
-OAuth automatically — no Google Cloud setup needed for *auth* (that's separate
+OAuth automatically — no Google Cloud setup needed for _auth_ (that's separate
 from Step 4, which is for maps).
 
-🆓 *Free tier:* 10,000 monthly active users.
+🆓 _Free tier:_ 10,000 monthly active users.
 
 ---
 
@@ -142,7 +140,7 @@ the itinerary page and the destination autocomplete dropdown.
    GOOGLE_MAPS_KEY=AIza...
    ```
 
-💳 *Billing:* Google requires a billing account attached, but Maps Embed has a
+💳 _Billing:_ Google requires a billing account attached, but Maps Embed has a
 generous free tier ($200/month credit) and Places Autocomplete is free up to
 ~10k requests/month. A new app won't be charged. Attach a card under **Billing**.
 
@@ -185,7 +183,7 @@ switch to Live before launch (Phase 5).
 2. Copy the long random string.
 3. Save it: `RAZORPAY_WEBHOOK_SECRET=...`
 
-🧪 *Test card (test mode):* `4111 1111 1111 1111`, any future expiry, any CVV,
+🧪 _Test card (test mode):_ `4111 1111 1111 1111`, any future expiry, any CVV,
 OTP `1234`.
 
 ---
@@ -234,8 +232,8 @@ RAZORPAY_PLAN_ID=plan_YOUR_VALUE
 ### `backend/.env`
 
 ```bash
-# Anthropic — Step 1
-ANTHROPIC_API_KEY=sk-ant-YOUR_VALUE
+# Google Gemini — Step 1
+GOOGLE_API_KEY=AIza_YOUR_VALUE
 
 # Tavily — Step 2
 TAVILY_API_KEY=tvly-YOUR_VALUE
@@ -306,7 +304,7 @@ git push -u origin main
 4. The first deploy may fail until env vars are added — that's expected.
 5. Open the service → **Variables** tab → add:
    ```
-   ANTHROPIC_API_KEY   = your Anthropic key
+   GOOGLE_API_KEY      = your Gemini key
    TAVILY_API_KEY      = your Tavily key
    FRONTEND_URL        = http://localhost:3000   (update after Vercel)
    PORT                = 8000
@@ -357,7 +355,7 @@ Now tell each service about the other:
 
 Only when you're ready to accept real money.
 
-1. **Complete Razorpay KYC:** *My Account → Complete KYC* (PAN + bank details;
+1. **Complete Razorpay KYC:** _My Account → Complete KYC_ (PAN + bank details;
    1–2 business days to approve).
 2. Toggle Razorpay to **Live Mode** (top-right).
 3. **Settings → API Keys →** generate **Live** keys (`rzp_live_...` + secret).
@@ -378,49 +376,49 @@ Only when you're ready to accept real money.
 
 ### `frontend/.env.local` (and Vercel env vars)
 
-| Variable | Where to get it | Example |
-|---|---|---|
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk → API Keys | `pk_test_abc...` |
-| `CLERK_SECRET_KEY` | Clerk → API Keys | `sk_test_abc...` |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | hardcoded | `/sign-in` |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | hardcoded | `/sign-up` |
-| `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL` | hardcoded | `/dashboard` |
-| `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | hardcoded | `/dashboard` |
-| `NEXT_PUBLIC_API_URL` | localhost / Railway URL | `https://...up.railway.app` |
-| `NEXT_PUBLIC_GOOGLE_MAPS_KEY` | Google Cloud → Credentials | `AIza...` |
-| `GOOGLE_MAPS_KEY` | same as above | `AIza...` |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Razorpay → API Keys | `rzp_test_...` |
-| `RAZORPAY_KEY_SECRET` | Razorpay → API Keys | (secret) |
-| `RAZORPAY_WEBHOOK_SECRET` | `openssl rand -hex 32` | 64-char hex |
-| `RAZORPAY_PLAN_ID` | Razorpay → Subscriptions → Plans | `plan_...` |
+| Variable                              | Where to get it                  | Example                     |
+| ------------------------------------- | -------------------------------- | --------------------------- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`   | Clerk → API Keys                 | `pk_test_abc...`            |
+| `CLERK_SECRET_KEY`                    | Clerk → API Keys                 | `sk_test_abc...`            |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL`       | hardcoded                        | `/sign-in`                  |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL`       | hardcoded                        | `/sign-up`                  |
+| `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL` | hardcoded                        | `/dashboard`                |
+| `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | hardcoded                        | `/dashboard`                |
+| `NEXT_PUBLIC_API_URL`                 | localhost / Railway URL          | `https://...up.railway.app` |
+| `NEXT_PUBLIC_GOOGLE_MAPS_KEY`         | Google Cloud → Credentials       | `AIza...`                   |
+| `GOOGLE_MAPS_KEY`                     | same as above                    | `AIza...`                   |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID`         | Razorpay → API Keys              | `rzp_test_...`              |
+| `RAZORPAY_KEY_SECRET`                 | Razorpay → API Keys              | (secret)                    |
+| `RAZORPAY_WEBHOOK_SECRET`             | `openssl rand -hex 32`           | 64-char hex                 |
+| `RAZORPAY_PLAN_ID`                    | Razorpay → Subscriptions → Plans | `plan_...`                  |
 
 ### `backend/.env` (and Railway variables)
 
-| Variable | Where to get it | Example |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | platform.anthropic.com → API Keys | `sk-ant-...` |
-| `TAVILY_API_KEY` | app.tavily.com | `tvly-...` |
-| `FRONTEND_URL` | localhost / Vercel URL | `https://itineraryai.vercel.app` |
-| `PORT` *(Railway only)* | set to `8000` | `8000` |
+| Variable                | Where to get it                   | Example                          |
+| ----------------------- | --------------------------------- | -------------------------------- |
+| `GOOGLE_API_KEY`        | aistudio.google.com/apikey        | `AIza...`                        |
+| `TAVILY_API_KEY`        | app.tavily.com                    | `tvly-...`                       |
+| `FRONTEND_URL`          | localhost / Vercel URL            | `https://itineraryai.vercel.app` |
+| `PORT` _(Railway only)_ | set to `8000`                     | `8000`                           |
 
 ---
 
 ## Troubleshooting
 
-| Symptom | Fix |
-|---|---|
-| **Frontend builds but sign-in shows a placeholder** | Clerk keys are empty. Add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` + `CLERK_SECRET_KEY`, then restart `npm run dev`. |
-| **"Could not generate… make sure the backend is running"** | The backend isn't reachable. Start it (`uvicorn main:app --port 8000`) and confirm `NEXT_PUBLIC_API_URL` matches. |
-| **Itinerary generates but places look generic** | `TAVILY_API_KEY` and/or `ANTHROPIC_API_KEY` are missing — the backend used its offline fallback. Add the keys. |
-| **Autocomplete dropdown never appears** | `GOOGLE_MAPS_KEY` missing or **Places API** not enabled/restricted correctly (Step 4). |
-| **Map shows "Add a Google Maps key"** | `NEXT_PUBLIC_GOOGLE_MAPS_KEY` missing or **Maps Embed API** not enabled. (Map is also Pro-gated.) |
-| **CORS error in the browser console** | Set `FRONTEND_URL` on the backend to your exact frontend origin (no trailing slash). |
-| **Razorpay modal says "not configured"** | `NEXT_PUBLIC_RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_PLAN_ID` missing. |
-| **Webhook returns "Invalid signature"** | The `RAZORPAY_WEBHOOK_SECRET` in your env must exactly match the secret entered in the Razorpay webhook settings. |
-| **Plan didn't upgrade after paying** | Check the `/api/razorpay/verify` response and that `CLERK_SECRET_KEY` is set (it writes the plan to Clerk metadata). |
+| Symptom                                                    | Fix                                                                                                                  |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Frontend builds but sign-in shows a placeholder**        | Clerk keys are empty. Add `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` + `CLERK_SECRET_KEY`, then restart `npm run dev`.      |
+| **"Could not generate… make sure the backend is running"** | The backend isn't reachable. Start it (`uvicorn main:app --port 8000`) and confirm `NEXT_PUBLIC_API_URL` matches.    |
+| **Itinerary generates but places look generic**            | `TAVILY_API_KEY` and/or `GOOGLE_API_KEY` are missing — the backend used its offline fallback. Add the keys.          |
+| **Autocomplete dropdown never appears**                    | `GOOGLE_MAPS_KEY` missing or **Places API** not enabled/restricted correctly (Step 4).                               |
+| **Map shows "Add a Google Maps key"**                      | `NEXT_PUBLIC_GOOGLE_MAPS_KEY` missing or **Maps Embed API** not enabled. (Map is also Pro-gated.)                    |
+| **CORS error in the browser console**                      | Set `FRONTEND_URL` on the backend to your exact frontend origin (no trailing slash).                                 |
+| **Razorpay modal says "not configured"**                   | `NEXT_PUBLIC_RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_PLAN_ID` missing.                                  |
+| **Webhook returns "Invalid signature"**                    | The `RAZORPAY_WEBHOOK_SECRET` in your env must exactly match the secret entered in the Razorpay webhook settings.    |
+| **Plan didn't upgrade after paying**                       | Check the `/api/razorpay/verify` response and that `CLERK_SECRET_KEY` is set (it writes the plan to Clerk metadata). |
 
 ---
 
 Need the architecture overview, feature list, or tech stack? See **[README.md](README.md)**.
 
-Powered by Claude AI.
+Powered by Google Gemini.
