@@ -27,7 +27,6 @@ are in the exact order you should do them.
 - [Test locally](#test-locally)
 - [Phase 3 — Push to GitHub](#phase-3--push-to-github)
 - [Phase 4 — Deploy](#phase-4--deploy)
-- [Phase 5 — Go live (real payments)](#phase-5--go-live-real-payments)
 - [Master env var reference](#master-env-var-reference)
 - [Troubleshooting](#troubleshooting)
 
@@ -62,8 +61,9 @@ This powers the AI itinerary generation.
 1. Open **https://aistudio.google.com/apikey**
 2. Sign in with your Google account.
 3. Click **Create API key** → choose or create a Google Cloud project.
-4. **Copy the key** — it starts with `AIza`.
-5. Save it as: `GOOGLE_API_KEY=AIza...`
+4. **Copy the key** — older keys start with `AIza`, newer ones with `AQ.`. Either
+   format works fine, just paste whatever you were given.
+5. Save it as: `GOOGLE_API_KEY=your_key`
 
 🆓 _Free tier:_ no card required. `gemini-2.0-flash` has a generous free daily
 request quota — plenty for development and light production use. If you ever
@@ -131,36 +131,83 @@ the itinerary page and the destination autocomplete dropdown.
 **4b — Create the API key**
 
 1. Left sidebar → **APIs & Services → Credentials**.
-2. **+ Create Credentials → API key**. Copy the key (starts with `AIza`).
-3. Click **Edit API key** → under **API restrictions** choose **Restrict key** and
-   tick **Maps Embed API** + **Places API** → **Save**.
-4. Save the key **twice** (same value, two names — one for the browser, one server-side):
+2. **+ Create Credentials → API key**. Copy the key — older keys start with
+   `AIza`, newer ones with `AQ.`; either format is fine.
+3. Click **Edit API key** → under **APIs that can be accessed using this key**,
+   open the "Select API restrictions" dropdown → uncheck everything except
+   **Maps Embed API** and **Places API** (not "Places API (New)" — this app
+   calls the legacy Places endpoint) → confirm only those two remain in
+   **Selected APIs** below → **Save**.
+4. Under **Application restrictions**, leave it on **None** — this key is
+   reused both in the browser (map embed) and on the server (Places proxy),
+   and "Websites" restriction only checks the browser `Referer` header, which
+   would block the server-side calls. The API restriction above already
+   scopes what this key can do.
+5. Save the key **twice** (same value, two names — one for the browser, one server-side):
    ```
-   NEXT_PUBLIC_GOOGLE_MAPS_KEY=AIza...
-   GOOGLE_MAPS_KEY=AIza...
+   NEXT_PUBLIC_GOOGLE_MAPS_KEY=your_key
+   GOOGLE_MAPS_KEY=your_key
    ```
 
 💳 _Billing:_ Google requires a billing account attached, but Maps Embed has a
 generous free tier ($200/month credit) and Places Autocomplete is free up to
-~10k requests/month. A new app won't be charged. Attach a card under **Billing**.
+~10k requests/month. A new app won't be charged just for existing. Attach a
+card/UPI autopay mandate under **Billing**.
+
+> ⚠️ **Don't cancel the autopay mandate from your bank/UPI app** (e.g. PhonePe)
+> after setting it up — that leaves Google's records pointing at a payment
+> method that will fail when checked, which can flag the payment method as
+> invalid and suspend billing (and the APIs with it). If you want to remove
+> billing, do it from **Google Cloud Console → Billing** directly, not from
+> the bank side.
+
+**4c — Guarantee you're never actually charged**
+
+Having a payment method attached does **not** mean random charges — Google
+only bills usage that exceeds the free monthly quota, and only because the
+attached method authorizes that overage to be billed automatically instead of
+per-request. To make sure that never happens during development:
+
+1. **Cap usage at the free tier — hard.** Left sidebar → **APIs & Services →
+   Quotas & limits**. Filter to **Maps Embed API** and **Places API**, and set
+   each daily/monthly request quota to a value at or below the free-tier limit
+   (e.g. well under 10,000 Places requests/month). Once a quota is hit, Google
+   simply rejects further requests — it cannot bill you for usage it refused.
+2. **Add a budget alert as a backstop.** Left sidebar (top-level, not under
+   APIs & Services) → **Billing → Budgets & alerts → Create budget**. Set the
+   amount to **₹0** or **₹1** and add an email threshold at 0%/50%/100% — you
+   get notified the moment any spend appears, even a few paisa.
+
+Do both and this project is a genuinely $0 development setup — the quota cap
+makes overage structurally impossible, and the budget alert catches anything
+unexpected immediately.
 
 ---
 
 ### Step 5 — Razorpay (payments)
 
-Razorpay collects the ₹499/month Pro subscription. Set it up in **Test Mode** now;
-switch to Live before launch (Phase 5).
+Razorpay collects the ₹499/month Pro subscription. This project is a
+**portfolio piece, not a real business** — it stays in **Test Mode**
+permanently. Test Mode gives you the full payments flow (checkout, signature
+verification, webhooks) end-to-end without ever taking real money, and
+without needing KYC, a live bank account, or a real website domain. There's
+no "Go live" step to do later.
 
 **5a — Create the account**
 
 1. Open **https://razorpay.com** → **Sign up**.
-2. Business type → **Individual** (you don't need full KYC for test mode).
-3. In the dashboard, confirm the top-right toggle says **Test Mode**.
+2. Business type → **Individual**.
+3. Use the **mode switch** (top of the dashboard) to select **Test Mode** — you
+   can generate test keys and a test plan without adding a website or
+   completing KYC. You never need to complete KYC or touch Live Mode for this
+   project.
 
 **5b — Get your API keys**
 
-1. Left sidebar → **Settings → API Keys** → **Generate Test Key**.
-2. Copy both:
+1. Left sidebar → **Account & Settings** (under **Website and app settings**)
+   → **API Keys**.
+2. Make sure the mode switch is on **Test Mode**, then click **Generate Key**.
+3. Copy both:
    ```
    NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_...
    RAZORPAY_KEY_SECRET=...        (shown once)
@@ -168,19 +215,25 @@ switch to Live before launch (Phase 5).
 
 **5c — Create the subscription plan**
 
-1. Left sidebar → **Subscriptions → Plans → + Create Plan**.
-2. Fill in:
+1. Left sidebar → **Subscriptions** (under **Payment Products**) → **Plans**
+   → **+ New Plan**.
+2. Fill in the **New Plan** form:
    - **Plan Name:** `ItineraryAI Pro`
-   - **Billing Cycle:** `Monthly`
-   - **Amount:** `499`
-   - **Currency:** `INR`
-3. **Create Plan**, then open it and copy the **Plan ID** (looks like `plan_AbCd...`).
-4. Save it: `RAZORPAY_PLAN_ID=plan_...`
+   - **Plan Description:** _(optional, leave blank or add a short note)_
+   - **Billing Frequency:** `Monthly`
+   - **Billing Amount:** `499` — set the currency selector next to the amount
+     field to `INR`
+   - **Internal Notes:** _(optional)_
+3. Click **Create Plan**. ⚠️ Plans can't be edited or deleted once created —
+   double-check the amount and frequency first.
+4. Open the created plan and copy its **Plan ID** (looks like `plan_AbCd...`).
+5. Save it: `RAZORPAY_PLAN_ID=plan_...`
 
 **5d — Generate a webhook secret** (you'll add the URL after deploy)
 
 1. In a terminal run: `openssl rand -hex 32`
-2. Copy the long random string.
+2. Copy the long random string. This is a secret **you** generate — Razorpay
+   just stores it to sign/verify payloads, it doesn't create it for you.
 3. Save it: `RAZORPAY_WEBHOOK_SECRET=...`
 
 🧪 _Test card (test mode):_ `4111 1111 1111 1111`, any future expiry, any CVV,
@@ -233,7 +286,7 @@ RAZORPAY_PLAN_ID=plan_YOUR_VALUE
 
 ```bash
 # Google Gemini — Step 1
-GOOGLE_API_KEY=AIza_YOUR_VALUE
+GOOGLE_API_KEY=YOUR_VALUE
 
 # Tavily — Step 2
 TAVILY_API_KEY=tvly-YOUR_VALUE
@@ -335,10 +388,12 @@ Now tell each service about the other:
 - **Railway → Variables →** set `FRONTEND_URL` to your Vercel URL
   (`https://itineraryai.vercel.app`). It redeploys automatically.
 - **Clerk → Domains →** add your Vercel domain and follow the verify prompts.
-- **Razorpay → Settings → Webhooks → Add New Webhook:**
+- **Razorpay → Account & Settings → Webhooks → + Add New Webhook:**
   - **URL:** `https://YOUR_VERCEL_URL/api/razorpay/webhook`
   - **Secret:** your `RAZORPAY_WEBHOOK_SECRET`
-  - **Events:** `subscription.charged`, `subscription.cancelled`, `subscription.halted`
+  - **Alert Email:** _(optional)_ an address to notify on webhook delivery failures
+  - **Active Events:** tick `subscription.charged`, `subscription.cancelled`, `subscription.halted`
+  - Click **Create Webhook**
 
 ### 4.4 — Final smoke test (production)
 
@@ -351,24 +406,13 @@ Now tell each service about the other:
 
 ---
 
-## Phase 5 — Go live (real payments)
-
-Only when you're ready to accept real money.
-
-1. **Complete Razorpay KYC:** _My Account → Complete KYC_ (PAN + bank details;
-   1–2 business days to approve).
-2. Toggle Razorpay to **Live Mode** (top-right).
-3. **Settings → API Keys →** generate **Live** keys (`rzp_live_...` + secret).
-4. **Subscriptions → Plans →** recreate the plan in Live Mode (test plans don't
-   carry over): `ItineraryAI Pro`, Monthly, ₹499, INR. Copy the new live Plan ID.
-5. **Vercel → Settings → Environment Variables →** update:
-   ```
-   NEXT_PUBLIC_RAZORPAY_KEY_ID = rzp_live_...
-   RAZORPAY_KEY_SECRET         = new live secret
-   RAZORPAY_PLAN_ID            = new live plan_...
-   ```
-6. **Vercel → Deployments → ⋯ → Redeploy** to pick up the new values.
-7. Update the Razorpay **live** webhook URL/secret if it changed.
+> 📌 **No "go live" phase.** Because this is a portfolio project rather than a
+> real business, Razorpay stays in Test Mode forever — there's no KYC, no live
+> keys, and no live plan to create. If you ever *did* want to accept real
+> payments on a future project, the process is: complete Razorpay KYC, switch
+> the dashboard mode switch to Live, generate live API keys and recreate the
+> plan under Live Mode, then update the Vercel env vars and webhook to match —
+> but that's out of scope here.
 
 ---
 
@@ -390,13 +434,13 @@ Only when you're ready to accept real money.
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID`         | Razorpay → API Keys              | `rzp_test_...`              |
 | `RAZORPAY_KEY_SECRET`                 | Razorpay → API Keys              | (secret)                    |
 | `RAZORPAY_WEBHOOK_SECRET`             | `openssl rand -hex 32`           | 64-char hex                 |
-| `RAZORPAY_PLAN_ID`                    | Razorpay → Subscriptions → Plans | `plan_...`                  |
+| `RAZORPAY_PLAN_ID`                    | Razorpay → Subscriptions → Plans → New Plan | `plan_...`        |
 
 ### `backend/.env` (and Railway variables)
 
 | Variable                | Where to get it                   | Example                          |
 | ----------------------- | --------------------------------- | -------------------------------- |
-| `GOOGLE_API_KEY`        | aistudio.google.com/apikey        | `AIza...`                        |
+| `GOOGLE_API_KEY`        | aistudio.google.com/apikey        | `AIza...` or `AQ....`            |
 | `TAVILY_API_KEY`        | app.tavily.com                    | `tvly-...`                       |
 | `FRONTEND_URL`          | localhost / Vercel URL            | `https://itineraryai.vercel.app` |
 | `PORT` _(Railway only)_ | set to `8000`                     | `8000`                           |

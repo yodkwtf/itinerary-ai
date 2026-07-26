@@ -186,8 +186,9 @@ with a webhook handling renewals and cancellations.
 - **Frontend → Vercel** (root directory `frontend`)
 - **Backend → Railway** (root directory `backend`)
 
-Step-by-step deployment, cross-updating the two services, and switching Razorpay to
-live mode are all covered in **[GUIDE.md](GUIDE.md)**.
+Step-by-step deployment and cross-updating the two services are covered in
+**[GUIDE.md](GUIDE.md)**. This is a portfolio project, so Razorpay stays in
+Test Mode permanently — no live payments involved.
 
 
 
