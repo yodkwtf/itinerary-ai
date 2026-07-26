@@ -26,9 +26,9 @@ estimates, an interactive map, and a shareable PDF.
 The generation runs as a transparent, **streamed** pipeline you can watch build
 live in the browser:
 
-> **1 · Extract** → Gemini turns your raw request into structured preferences
-> **2 · Search** → three parallel Tavily web searches (hotels · restaurants · activities)
-> **3 · Assemble** → Gemini builds the full itinerary from the real places found
+1. **Extract** → Gemini turns your raw request into structured preferences
+2. **Search** → three parallel Tavily web searches (hotels · restaurants · activities)
+3. **Assemble** → Gemini builds the full itinerary from the real places found
 
 If any external service is unavailable, the backend falls back gracefully so the
 app keeps working.
